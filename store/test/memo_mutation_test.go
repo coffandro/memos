@@ -177,7 +177,7 @@ func TestMemoMutationRollsBackAfterReferenceInsertFailure(t *testing.T) {
 	// and the first replacement reference have already been written.
 	var statements []string
 	drop := "DROP TRIGGER reject_mutation_reference"
-	switch getDriverFromEnv() {
+	switch getSQLDriverFromEnv() {
 	case "sqlite":
 		statements = []string{fmt.Sprintf(`CREATE TRIGGER reject_mutation_reference
 			BEFORE INSERT ON memo_relation WHEN NEW.related_memo_id = %d
@@ -199,7 +199,7 @@ func TestMemoMutationRollsBackAfterReferenceInsertFailure(t *testing.T) {
 		}
 		drop += " ON memo_relation"
 	default:
-		t.Fatalf("unsupported driver: %s", getDriverFromEnv())
+		t.Fatalf("unsupported driver: %s", getSQLDriverFromEnv())
 	}
 	for _, statement := range statements {
 		_, err := f.store.GetDriver().GetDB().ExecContext(f.ctx, statement)

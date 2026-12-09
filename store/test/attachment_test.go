@@ -668,7 +668,7 @@ func TestAttachmentInvalidUID(t *testing.T) {
 
 // TestMemoMutationConcurrentUpdatesNoSQLiteBusy: concurrent distinct-memo mutations all succeed (issue #6186).
 func TestMemoMutationConcurrentUpdatesNoSQLiteBusy(t *testing.T) {
-	if getDriverFromEnv() != "sqlite" {
+	if getSQLDriverFromEnv() != "sqlite" {
 		t.Skip("skipping sqlite lock regression test for non-sqlite driver")
 	}
 	t.Parallel()
@@ -713,7 +713,7 @@ func TestMemoMutationConcurrentUpdatesNoSQLiteBusy(t *testing.T) {
 
 // TestMemoMutationConcurrentUpdatesSameMemoNoSQLiteBusy: same-memo races only yield success or ErrMemoMutationConflict.
 func TestMemoMutationConcurrentUpdatesSameMemoNoSQLiteBusy(t *testing.T) {
-	if getDriverFromEnv() != "sqlite" {
+	if getSQLDriverFromEnv() != "sqlite" {
 		t.Skip("skipping sqlite lock regression test for non-sqlite driver")
 	}
 	t.Parallel()

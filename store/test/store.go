@@ -21,6 +21,7 @@ import (
 // NewTestingStore creates a new testing store with a fresh database.
 // Each test gets its own isolated database:
 //   - SQLite: new temp file per test
+//   - files: new notes directory and index per test (FILES_METADATA picks the metadata mode)
 //   - MySQL/MariaDB/PostgreSQL: new database per test in shared container
 func NewTestingStore(ctx context.Context, t *testing.T) *store.Store {
 	driver := getDriverFromEnv()
@@ -97,10 +98,16 @@ func getTestingProfileForDriver(t *testing.T, driver string) *profile.Profile {
 	mode := "prod"
 	port := getUnusedPort()
 
-	var dsn string
+	var dsn, filesMetadata string
 	switch driver {
 	case "sqlite":
 		dsn = fmt.Sprintf("%s/memos_%s.db", dir, mode)
+	case "files":
+		dsn = fmt.Sprintf("%s/notes", dir)
+		if err := os.MkdirAll(dsn, 0o755); err != nil {
+			t.Fatalf("failed to create notes directory: %v", err)
+		}
+		filesMetadata = os.Getenv("FILES_METADATA")
 	case "mysql":
 		dsn = GetMySQLDSN(t)
 	case "postgres":
@@ -110,12 +117,23 @@ func getTestingProfileForDriver(t *testing.T, driver string) *profile.Profile {
 	}
 
 	return &profile.Profile{
-		Port:    port,
-		Data:    dir,
-		DSN:     dsn,
-		Driver:  driver,
-		Version: version.GetCurrentVersion(),
+		Port:          port,
+		Data:          dir,
+		DSN:           dsn,
+		Driver:        driver,
+		FilesMetadata: filesMetadata,
+		Version:       version.GetCurrentVersion(),
 	}
+}
+
+// getSQLDriverFromEnv returns the SQL database behind the tested driver, for
+// tests that branch on SQL dialect or locking: the files driver keeps its
+// tables in SQLite.
+func getSQLDriverFromEnv() string {
+	if driver := getDriverFromEnv(); driver != "files" {
+		return driver
+	}
+	return "sqlite"
 }
 
 func getDriverFromEnv() string {

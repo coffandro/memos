@@ -5,6 +5,7 @@ import (
 
 	"github.com/usememos/memos/internal/profile"
 	"github.com/usememos/memos/store"
+	"github.com/usememos/memos/store/db/files"
 	"github.com/usememos/memos/store/db/mysql"
 	"github.com/usememos/memos/store/db/postgres"
 	"github.com/usememos/memos/store/db/sqlite"
@@ -22,6 +23,8 @@ func NewDBDriver(profile *profile.Profile) (store.Driver, error) {
 		driver, err = mysql.NewDB(profile)
 	case "postgres":
 		driver, err = postgres.NewDB(profile)
+	case "files":
+		driver, err = files.NewDB(profile)
 	default:
 		return nil, errors.New("unknown db driver")
 	}

@@ -55,7 +55,7 @@ func TestUserMutationsRetainAnInstanceAdmin(t *testing.T) {
 // another admin's demotion is still uncommitted. The check must wait for that
 // transaction and then refuse, so the instance keeps exactly one active admin.
 func TestLastAdminCheckWaitsForConcurrentAdminRemoval(t *testing.T) {
-	driver := getDriverFromEnv()
+	driver := getSQLDriverFromEnv()
 	if driver == "sqlite" {
 		t.Skip("SQLite transactions begin IMMEDIATE and serialize competing writes without row locks")
 	}

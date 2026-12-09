@@ -42,6 +42,7 @@ go run -buildvcs=true ./cmd/memos config plan --data DIR --config-dir DIR # Decl
 go test ./...                      # Run all Go tests
 go test -v ./store/...             # Store tests, including DB drivers via TestContainers
 DRIVER=mysql MYSQL_VARIANT=mariadb go test -v ./store/test/... # MariaDB compatibility tests
+DRIVER=files go test -v ./store/test/... # Store tests on the files driver (FILES_METADATA=json|db)
 go test -v -race ./server/...      # Server tests with race detector
 go test -v -race ./internal/...    # Internal package tests with race detector
 go test -v -run TestFoo ./core/... # Run matching Go tests in one tree
@@ -80,7 +81,7 @@ Every root folder is named for what it holds. Read the folder's `doc.go` or `REA
 | `server/mcp/` | Model Context Protocol server | |
 | `server/auth/` | JWT access tokens, refresh tokens, PAT handling | |
 | `core/` | Business rules with no HTTP and no SQL: `access`, `notification`, `memopayload`, `memoexport`, `usagelimit`, `identityprovider`, `instancesetting`, `user`, `configuration` | store, provider, markdown, filter, internal |
-| `store/` | Store facade, cache, migrations, `Driver` interface; `store/db/{sqlite,mysql,postgres}/` implement it | provider, markdown, filter, internal |
+| `store/` | Store facade, cache, migrations, `Driver` interface; `store/db/{sqlite,mysql,postgres}/` implement it, and `store/db/files/` wraps SQLite to keep memos as Markdown notes | provider, markdown, filter, internal |
 | `markdown/` | Markdown engine: parser, AST, memos syntax extensions, renderer, memo payload | proto/gen, internal |
 | `filter/` | CEL filter compiler: parse to IR, render to SQL per driver, filterable field schema | internal |
 | `provider/` | Backends configured by instance settings: `ai`, `idp`, `storage` | proto/gen, internal |
@@ -160,7 +161,8 @@ Black-box service tests live in `server/api/test/`, unit tests next to the code.
 
 - Prefer MySQL SQL and metadata checks shared with MariaDB when correctness, performance, and maintainability are preserved.
   Keep MariaDB on the MySQL driver and dialect; verify shared SQL changes against both database targets.
-- Schema changes require SQLite, MySQL, and PostgreSQL migrations plus `LATEST.sql` updates.
+- Schema changes require SQLite, MySQL, and PostgreSQL migrations plus `LATEST.sql` updates. The files driver uses the SQLite
+  migrations; a new memo write path in the `Driver` interface must also be overridden in `store/db/files` to update the notes.
 - Fresh-install SQL and incremental migrations must stay equivalent.
 - Proto field changes must preserve compatibility unless the task explicitly allows a breaking API change. Record every
   allowed break in `proto/api/CHANGELOG.md`; compatibility is checked during review.

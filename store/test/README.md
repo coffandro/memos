@@ -6,7 +6,11 @@ Run from the repository root. Docker must be running for MySQL, MariaDB, Postgre
 go test -v ./store/... # SQLite, MySQL, MariaDB, PostgreSQL; isolated databases per test
 DRIVER=mysql go test -v ./store/test/... # MySQL 8.4
 DRIVER=mysql MYSQL_VARIANT=mariadb go test -v ./store/test/... # MariaDB 11.4.13
+DRIVER=files go test -v ./store/test/... # files driver; FILES_METADATA=json or db picks the metadata mode
 ```
+
+The files driver keeps its tables in SQLite. Tests that branch on SQL dialect or locking read `getSQLDriverFromEnv()`, which reports
+`sqlite` for it; profile setup reads `getDriverFromEnv()`.
 
 MariaDB uses the application's `mysql` driver, dialect, and migrations. `MYSQL_VARIANT` is test-only; accepted values are `mysql`
 (the default) and `mariadb`. The aggregate run sets each target explicitly, regardless of an inherited variant. The MariaDB

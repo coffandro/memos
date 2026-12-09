@@ -23,7 +23,7 @@ func TestUpgradeFromBaselineRelease(t *testing.T) {
 	skipIfContainerProviderUnavailable(t)
 
 	ctx := context.Background()
-	driver := getDriverFromEnv()
+	driver := getSQLDriverFromEnv()
 	cfg, hostDSN := prepareUpgradeFixture(t, driver, "0.31.0")
 	container, err := StartMemosContainer(ctx, cfg)
 	require.NoError(t, err)
@@ -126,7 +126,7 @@ func requireUpgradePreservesData(ctx context.Context, t *testing.T, previous *st
 		preservedAccess, err := candidate.GetInstanceAccessSetting(ctx)
 		require.NoError(t, err)
 		require.True(t, proto.Equal(access.GetAccessSetting(), preservedAccess), "explicit access mode must not be reset")
-		requireLookupIndexes(ctx, t, candidate, candidateProfile.Driver)
+		requireLookupIndexes(ctx, t, candidate, candidateProfile.SQLDriver())
 	}
 
 	driver, err := storedb.NewDBDriver(candidateProfile)

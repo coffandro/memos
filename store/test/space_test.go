@@ -135,7 +135,7 @@ func TestSpaceStoreInvitationLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, visibleToOutsider)
 	insertUnknownStatus := "INSERT INTO space_member (space_id, user_id, status, role) VALUES (?, ?, 'UNKNOWN', 'ADMIN')"
-	if getDriverFromEnv() == "postgres" {
+	if getSQLDriverFromEnv() == "postgres" {
 		insertUnknownStatus = "INSERT INTO space_member (space_id, user_id, status, role) VALUES ($1, $2, 'UNKNOWN', 'ADMIN')"
 	}
 	_, err = ts.GetDriver().GetDB().ExecContext(ctx, insertUnknownStatus, space.ID, outsider.ID)
@@ -196,7 +196,7 @@ func TestDeleteUserCleansPendingSpaceInvitations(t *testing.T) {
 	require.NoError(t, err, "a pending invitation must not block account deletion")
 
 	query := "SELECT COUNT(*) FROM space_member WHERE space_id = ? AND user_id = ?"
-	if getDriverFromEnv() == "postgres" {
+	if getSQLDriverFromEnv() == "postgres" {
 		query = "SELECT COUNT(*) FROM space_member WHERE space_id = $1 AND user_id = $2"
 	}
 	var count int

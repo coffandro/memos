@@ -275,11 +275,11 @@ func (s *Store) preMigrate(ctx context.Context) error {
 }
 
 func (s *Store) getMigrationBasePath() string {
-	return fmt.Sprintf("migration/%s/", s.profile.Driver)
+	return fmt.Sprintf("migration/%s/", s.profile.SQLDriver())
 }
 
 func (s *Store) getSeedBasePath() string {
-	return fmt.Sprintf("seed/%s/", s.profile.Driver)
+	return fmt.Sprintf("seed/%s/", s.profile.SQLDriver())
 }
 
 // Seed loads the demo content: every seed file from the embedded filesystem,

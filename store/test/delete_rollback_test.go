@@ -16,7 +16,7 @@ func rejectStoreDelete(t *testing.T, ts *store.Store, table string) func() {
 	t.Helper()
 	var statements []string
 	drop := "DROP TRIGGER reject_store_delete"
-	switch getDriverFromEnv() {
+	switch getSQLDriverFromEnv() {
 	case "sqlite":
 		statements = []string{fmt.Sprintf(`CREATE TRIGGER reject_store_delete BEFORE DELETE ON %s
 			BEGIN SELECT RAISE(ABORT, 'store test delete failure'); END`, table)}
@@ -32,7 +32,7 @@ func rejectStoreDelete(t *testing.T, ts *store.Store, table string) func() {
 		}
 		drop += " ON " + table
 	default:
-		t.Fatalf("unsupported driver: %s", getDriverFromEnv())
+		t.Fatalf("unsupported driver: %s", getSQLDriverFromEnv())
 	}
 	for _, statement := range statements {
 		_, err := ts.GetDriver().GetDB().ExecContext(context.Background(), statement)

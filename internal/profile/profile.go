@@ -24,10 +24,14 @@ type Profile struct {
 	UNIXSock string
 	// Data is the data directory
 	Data string
-	// DSN points to where memos stores its own data
+	// DSN points to where memos stores its own data. For the files driver it is
+	// the directory that holds the Markdown notes.
 	DSN string
-	// Driver is the database driver: sqlite, mysql, or postgres.
+	// Driver is the database driver: sqlite, mysql, postgres, or files.
 	Driver string
+	// FilesMetadata selects where the files driver keeps memo metadata:
+	// frontmatter (default), json, or db.
+	FilesMetadata string
 	// Version is the current version of server
 	Version string
 	// Commit is the current build commit of server
@@ -111,6 +115,13 @@ func (p *Profile) Validate() error {
 	}
 
 	p.Data = dataDir
+	if p.Driver == "files" {
+		if err := p.validateFiles(); err != nil {
+			return err
+		}
+	} else if p.FilesMetadata != "" && p.FilesMetadata != FilesMetadataFrontmatter {
+		return errors.Errorf("files metadata %q requires the files database driver", p.FilesMetadata)
+	}
 	if p.Driver == "sqlite" && p.DSN == "" {
 		mode := "prod"
 		if p.Demo {
@@ -120,6 +131,54 @@ func (p *Profile) Validate() error {
 		p.DSN = filepath.Join(dataDir, dbFile)
 	}
 
+	return nil
+}
+
+// Files driver metadata modes.
+const (
+	// FilesMetadataFrontmatter keeps metadata in each note's YAML frontmatter.
+	FilesMetadataFrontmatter = "frontmatter"
+	// FilesMetadataJSON keeps metadata in one JSON file inside the notes directory.
+	FilesMetadataJSON = "json"
+	// FilesMetadataDB keeps metadata only in the index database.
+	FilesMetadataDB = "db"
+)
+
+// SQLDriver returns the SQL database that holds the instance's tables. The
+// files driver keeps everything but note files in SQLite, so it shares the
+// SQLite migrations, seed, and filter dialect.
+func (p *Profile) SQLDriver() string {
+	if p.Driver == "files" {
+		return "sqlite"
+	}
+	return p.Driver
+}
+
+// FilesIndexDSN returns the SQLite database the files driver keeps beside the
+// notes: users, settings, and the memo index.
+func (p *Profile) FilesIndexDSN() string {
+	return filepath.Join(p.Data, "memos_files.db")
+}
+
+func (p *Profile) validateFiles() error {
+	switch p.FilesMetadata {
+	case "":
+		p.FilesMetadata = FilesMetadataFrontmatter
+	case FilesMetadataFrontmatter, FilesMetadataJSON, FilesMetadataDB:
+	default:
+		return errors.Errorf("unknown files metadata %q: use frontmatter, json, or db", p.FilesMetadata)
+	}
+	if p.DSN == "" {
+		p.DSN = filepath.Join(p.Data, "notes")
+	}
+	notesDir, err := filepath.Abs(p.DSN)
+	if err != nil {
+		return errors.Wrap(err, "failed to resolve notes directory")
+	}
+	if err := os.MkdirAll(notesDir, 0770); err != nil {
+		return errors.Wrapf(err, "failed to create notes directory %s", notesDir)
+	}
+	p.DSN = notesDir
 	return nil
 }
 

@@ -20,7 +20,7 @@ import (
 // the delete proceeds, and a fresh relationship write for the deleted parent
 // fails on its own read.
 func TestSQLiteRelationshipWriteSerializesWithParentDelete(t *testing.T) {
-	if getDriverFromEnv() != "sqlite" {
+	if getSQLDriverFromEnv() != "sqlite" {
 		t.Skip("this test confirms SQLite's IMMEDIATE transaction serialization")
 	}
 
@@ -82,7 +82,7 @@ func TestSQLiteRelationshipWriteSerializesWithParentDelete(t *testing.T) {
 }
 
 func TestSpaceInvitationWaitsForConcurrentUserDelete(t *testing.T) {
-	driver := getDriverFromEnv()
+	driver := getSQLDriverFromEnv()
 	if driver == "sqlite" {
 		t.Skip("SQLite transactions begin IMMEDIATE and serialize competing writes without row locks")
 	}
@@ -145,7 +145,7 @@ func TestSpaceInvitationWaitsForConcurrentUserDelete(t *testing.T) {
 }
 
 func TestSpaceInvitationWaitsForConcurrentSpaceDelete(t *testing.T) {
-	driver := getDriverFromEnv()
+	driver := getSQLDriverFromEnv()
 	if driver == "sqlite" {
 		t.Skip("SQLite transactions begin IMMEDIATE and serialize competing writes without row locks")
 	}

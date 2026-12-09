@@ -152,7 +152,7 @@ func newMemoDeleteRaceFixture(t *testing.T) *memoDeleteRaceFixture {
 }
 
 func TestDeleteMemoWithPolicyBlocksNewRepliesDuringSubtreeDeletion(t *testing.T) {
-	driver := getDriverFromEnv()
+	driver := getSQLDriverFromEnv()
 	if driver == "sqlite" {
 		t.Skip("SQLite serializes writes with IMMEDIATE transactions")
 	}
@@ -220,7 +220,7 @@ func TestDeleteMemoWithPolicyBlocksNewRepliesDuringSubtreeDeletion(t *testing.T)
 }
 
 func TestDeleteMemoWithPolicyIncludesReplyCommittedWhileWaitingForSubtree(t *testing.T) {
-	driver := getDriverFromEnv()
+	driver := getSQLDriverFromEnv()
 	if driver == "sqlite" {
 		t.Skip("SQLite serializes writes with IMMEDIATE transactions")
 	}

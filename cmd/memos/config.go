@@ -97,8 +97,9 @@ func init() {
 	flags := configCmd.PersistentFlags()
 	flags.String("config-dir", configuration.DefaultDir, "directory of declarative configuration files")
 	flags.String("data", "", "data directory of the instance")
-	flags.String("driver", "sqlite", "database driver of the instance (sqlite, mysql, postgres)")
+	flags.String("driver", "sqlite", "database driver of the instance (sqlite, mysql, postgres, files)")
 	flags.String("dsn", "", "database source name of the instance")
+	flags.String("files-metadata", "frontmatter", "where the files driver keeps memo metadata (frontmatter, json, db)")
 
 	configPlanCmd.Flags().Bool("json", false, "print the plan as JSON")
 	configPlanCmd.Flags().Bool("detailed-exitcode", false, "exit 0 for no changes, 1 for an error, 2 for changes")
@@ -210,11 +211,12 @@ func runConfigPlan(ctx context.Context, dir string, resolver configuration.Resol
 // it migrates exactly as server startup would, creating a fresh one.
 func openConfigurationStore(ctx context.Context, cmd *cobra.Command, write bool) (*store.Store, error) {
 	instanceProfile := &profile.Profile{
-		Data:    flagOrSetting(cmd, "data"),
-		Driver:  flagOrSetting(cmd, "driver"),
-		DSN:     flagOrSetting(cmd, "dsn"),
-		Version: version.GetCurrentVersion(),
-		Commit:  version.Commit,
+		Data:          flagOrSetting(cmd, "data"),
+		Driver:        flagOrSetting(cmd, "driver"),
+		DSN:           flagOrSetting(cmd, "dsn"),
+		FilesMetadata: flagOrSetting(cmd, "files-metadata"),
+		Version:       version.GetCurrentVersion(),
+		Commit:        version.Commit,
 	}
 	if instanceProfile.Data != "" {
 		if _, err := os.Stat(instanceProfile.Data); err != nil {
@@ -227,6 +229,11 @@ func openConfigurationStore(ctx context.Context, cmd *cobra.Command, write bool)
 	if instanceProfile.Driver == "sqlite" && !write {
 		if _, err := os.Stat(instanceProfile.DSN); errors.Is(err, fs.ErrNotExist) {
 			return nil, errors.Errorf("no SQLite database at %s; pass the instance's --data or --dsn", instanceProfile.DSN)
+		}
+	}
+	if instanceProfile.Driver == "files" && !write {
+		if _, err := os.Stat(instanceProfile.FilesIndexDSN()); errors.Is(err, fs.ErrNotExist) {
+			return nil, errors.Errorf("no files index database at %s; pass the instance's --data", instanceProfile.FilesIndexDSN())
 		}
 	}
 	dbDriver, err := db.NewDBDriver(instanceProfile)

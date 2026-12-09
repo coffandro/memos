@@ -65,8 +65,9 @@ func init() {
 	rootCmd.Flags().Int("port", 8081, "port of server")
 	rootCmd.Flags().String("unix-sock", "", "path to the unix socket, overrides --addr and --port")
 	rootCmd.Flags().String("data", "", "data directory")
-	rootCmd.Flags().String("driver", "sqlite", "database driver (sqlite, mysql, postgres)")
-	rootCmd.Flags().String("dsn", "", "database source name (DSN)")
+	rootCmd.Flags().String("driver", "sqlite", "database driver (sqlite, mysql, postgres, files)")
+	rootCmd.Flags().String("dsn", "", "database source name (DSN); the notes directory for the files driver")
+	rootCmd.Flags().String("files-metadata", "frontmatter", "where the files driver keeps memo metadata (frontmatter, json, db)")
 	rootCmd.Flags().String("instance-url", "", "canonical external URL of the Memos instance")
 	rootCmd.Flags().Bool("allow-private-webhooks", false, "allow webhooks to access any private/reserved IP address")
 	rootCmd.Flags().StringSlice("webhook-private-network-allowlist", nil, "private webhook destinations to allow (exact hostname, IP, or CIDR)")
@@ -87,6 +88,7 @@ func init() {
 		"data",
 		"driver",
 		"dsn",
+		"files-metadata",
 		"instance-url",
 		"allow-private-webhooks",
 		"webhook-private-network-allowlist",
@@ -125,6 +127,7 @@ func runServer() error {
 		Data:           viper.GetString("data"),
 		Driver:         viper.GetString("driver"),
 		DSN:            viper.GetString("dsn"),
+		FilesMetadata:  viper.GetString("files-metadata"),
 		InstanceURL:    viper.GetString("instance-url"),
 		RateLimit:      viper.GetBool("rate-limit"),
 		TrustedProxies: viper.GetStringSlice("trusted-proxies"),
@@ -222,6 +225,9 @@ func printServerInfo(profile *profile.Profile, accessMode storepb.InstanceAccess
 	// Server information
 	fmt.Printf("Data directory: %s\n", profile.Data)
 	fmt.Printf("Database driver: %s\n", profile.Driver)
+	if profile.Driver == "files" {
+		fmt.Printf("Notes directory: %s (metadata: %s)\n", profile.DSN, profile.FilesMetadata)
+	}
 
 	// Connection information
 	if len(profile.UNIXSock) == 0 {

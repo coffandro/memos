@@ -21,7 +21,7 @@ func TestUpgradeThroughBaselineRelease(t *testing.T) {
 	skipIfContainerProviderUnavailable(t)
 
 	ctx := context.Background()
-	driver := getDriverFromEnv()
+	driver := getSQLDriverFromEnv()
 
 	cfg, hostDSN := prepareUpgradeFixture(t, driver, PreBaselineMemosVersion)
 	t.Logf("Starting Memos %s container for %s schema bootstrap...", cfg.Version, driver)

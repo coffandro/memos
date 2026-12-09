@@ -297,7 +297,7 @@ func (s *APIService) validateFilter(ctx context.Context, filterStr string) error
 
 // filterDialect maps the configured database driver onto the filter engine dialect.
 func (s *APIService) filterDialect() filter.DialectName {
-	switch s.Profile.Driver {
+	switch s.Profile.SQLDriver() {
 	case "mysql":
 		return filter.DialectMySQL
 	case "postgres":

@@ -56,7 +56,7 @@ func TestFreshInstall(t *testing.T) {
 
 	// The fresh schema supports memo-local Space placement without adding a
 	// canonical thread shape. COMMENT remains an ordinary relation row.
-	driver := getDriverFromEnv()
+	driver := getSQLDriverFromEnv()
 	insertSpace := "INSERT INTO space (id, uid, title, description, payload) VALUES (?, ?, ?, ?, '{}')"
 	insertMemo := "INSERT INTO memo (id, uid, creator_id, content, visibility, payload, space_id) VALUES (?, ?, ?, ?, ?, ?, ?)"
 	insertRelation := "INSERT INTO memo_relation (memo_id, related_memo_id, type) VALUES (?, ?, ?)"
@@ -226,7 +226,7 @@ func TestMigrationMultipleReRuns(t *testing.T) {
 
 func TestConcurrentInstanceAccessInitializationKeepsFirstInsert(t *testing.T) {
 	ctx := context.Background()
-	driverName := getDriverFromEnv()
+	driverName := getSQLDriverFromEnv()
 	baseProfile := getTestingProfileForDriver(t, driverName)
 
 	baseDriver, err := storedb.NewDBDriver(baseProfile)

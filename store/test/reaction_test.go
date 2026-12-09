@@ -382,7 +382,7 @@ func TestReactionUpsertBlocksWhileMemoDeleteIsUncommitted(t *testing.T) {
 	}()
 
 	deleteMemoQuery := "DELETE FROM memo WHERE id = ?"
-	if getDriverFromEnv() == "postgres" {
+	if getSQLDriverFromEnv() == "postgres" {
 		deleteMemoQuery = "DELETE FROM memo WHERE id = $1"
 	}
 	_, err = dbTx.ExecContext(ctx, deleteMemoQuery, memo.ID)
@@ -390,7 +390,7 @@ func TestReactionUpsertBlocksWhileMemoDeleteIsUncommitted(t *testing.T) {
 
 	var reaction *store.Reaction
 	var upsertErr error
-	if getDriverFromEnv() == "sqlite" {
+	if getSQLDriverFromEnv() == "sqlite" {
 		type upsertResult struct {
 			reaction *store.Reaction
 			err      error

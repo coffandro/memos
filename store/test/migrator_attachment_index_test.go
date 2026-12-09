@@ -26,7 +26,7 @@ func TestMigrationAttachmentIndex(t *testing.T) {
 	ctx := context.Background()
 	ts := NewTestingStore(ctx, t)
 	t.Cleanup(func() { require.NoError(t, ts.Close()) })
-	driver := getDriverFromEnv()
+	driver := getSQLDriverFromEnv()
 	user, err := createTestingHostUser(ctx, ts)
 	require.NoError(t, err)
 	memo, err := ts.CreateMemo(ctx, &store.Memo{UID: "index-upgrade", CreatorID: user.ID, Content: "preserved", Visibility: store.Private})
@@ -62,7 +62,7 @@ func TestMigrationAttachmentIndex(t *testing.T) {
 // TestMigrationAttachmentLongType preserves PostgreSQL's unbounded MIME field
 // on both fresh installations and upgrades, without a B-tree entry-size failure.
 func TestMigrationAttachmentLongType(t *testing.T) {
-	if getDriverFromEnv() != "postgres" {
+	if getSQLDriverFromEnv() != "postgres" {
 		t.Skip("PostgreSQL stores the attachment type as unbounded text")
 	}
 	var mime strings.Builder
